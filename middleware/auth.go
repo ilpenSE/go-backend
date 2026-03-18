@@ -13,12 +13,12 @@ type AuthUser struct {
 
 func RequireAuth(next http.HandlerFunc) http.HandlerFunc {
   return func(w http.ResponseWriter, r *http.Request) {
-    cookie, err := r.Cookie("accessToken")
+    cookie, err := r.Cookie("accessToken");
     if err != nil || cookie.Value == "" {
       util.ReturnFail(w, http.StatusUnauthorized, "Invalid or expired token")
       return
     }
-    claims, err := util.ParseJWT(cookie.Value, util.JWTType.AccessToken);
+    claims, err := util.ParseJWT(cookie.Value, util.JWTAccessToken);
     if err != nil {
       util.ReturnFail(w, http.StatusUnauthorized, "Invalid or expired token")
       return

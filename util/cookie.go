@@ -13,7 +13,7 @@ func AccessTokenCookie(w http.ResponseWriter, token string) {
     Secure:   false,
     SameSite: http.SameSiteLaxMode,
     Path:     "/",
-    MaxAge:   config.env.AcccessTokenExpiresIn.Seconds()
+    MaxAge:   int(config.Env.AccessTokenExpiresIn.Seconds()),
   })
 }
 
@@ -25,6 +25,6 @@ func RefreshTokenCookie(w http.ResponseWriter, token string) {
     Secure:   false,
     SameSite: http.SameSiteLaxMode,
     Path:     "/",
-    MaxAge:   config.env.RefreshTokenExpiresIn.Seconds()
+    MaxAge:   int(config.Env.RefreshTokenExpiresIn.Seconds()),
   })
 }

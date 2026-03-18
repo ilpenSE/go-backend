@@ -3,44 +3,49 @@ package util
 import (
   "github.com/golang-jwt/jwt/v5"
   "backend/config"
+  "fmt"
+  "time"
 )
 
 type JWTType int
 
 const (
-  AccessToken JWTType = iota
-  RefreshToken
+  JWTAccessToken JWTType = iota
+  JWTRefreshToken
 )
 
 func GenerateJWT(userId string, email string, ttype JWTType) (string, error) {
-  if ttype == AccessToken {
-    token_secret := config.env.JWTAccessSecret;
-    token_expires := config.env.AccessTokenExpiresIn;
+  var tokenSecret []byte
+  var tokenExpires time.Duration
+  if ttype == JWTAccessToken {
+    tokenSecret = []byte(config.Env.JWTAccessSecret)
+    tokenExpires = config.Env.AccessTokenExpiresIn
   } else {
-    token_secret := config.env.JWTRefreshSecret;
-    token_expires := config.env.RefreshTokenExpiresIn;
+    tokenSecret = []byte(config.Env.JWTRefreshSecret)
+    tokenExpires = config.Env.RefreshTokenExpiresIn
   }
 
   token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
     "userId": userId,
     "email":  email,
-    "exp":    time.Now().Add(token_expires).Unix(),
+    "exp":    time.Now().Add(tokenExpires).Unix(),
   })
-  return token.SignedString(token_secret)
+  return token.SignedString(tokenSecret)
 }
 
-func ParseJWT(tokenStr string, type JWTType) (jwt.MapClaims, error) {
-  if ttype == AccessToken {
-    token_secret := config.env.JWTAccessSecret;
+func ParseJWT(tokenStr string, ttype JWTType) (jwt.MapClaims, error) {
+  var tokenSecret []byte;
+  if ttype == JWTAccessToken {
+    tokenSecret = []byte(config.Env.JWTAccessSecret)
   } else {
-    token_secret := config.env.JWTRefreshSecret;
+    tokenSecret = []byte(config.Env.JWTRefreshSecret)
   }
 
   token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (any, error) {
     if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
       return nil, fmt.Errorf("Unexpected signing method");
     }
-    return token_secret, nil;
+    return tokenSecret, nil;
   })
   if err != nil || !token.Valid {
     return nil, fmt.Errorf("Invalid token");
